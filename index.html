@@ -84,7 +84,9 @@
   #scrStart { flex-direction: column; align-items: center; justify-content: center; gap: 3vh; }
   #startArt { width: min(78vw, 64vh * 1.04); aspect-ratio: 25 / 24; animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
   @keyframes bob { 50% { transform: translateY(-10px) rotate(-2deg); } }
-  #playBtn { width: clamp(96px, 17vh, 150px); height: clamp(96px, 17vh, 150px); border-radius: 0; }
+  #startBtns { display: flex; gap: 7vw; }
+  #playBtn, #seekBtn { width: clamp(96px, 17vh, 150px); height: clamp(96px, 17vh, 150px); border-radius: 0; }
+  #galBack { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); width: 64px; height: 56px; z-index: 2; }
 
   .wiggle { animation: wiggle .7s ease-in-out; }
   @keyframes wiggle { 20% { transform: rotate(-5deg) scale(1.04); } 50% { transform: rotate(5deg) scale(1.06); } 80% { transform: rotate(-2deg); } }
@@ -157,7 +159,7 @@
   #nextBtn { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(66px + env(safe-area-inset-bottom)); width: 104px; height: 88px; }
 
   /* ---------- book ---------- */
-  #scrBook { flex-direction: column; align-items: center; justify-content: center; }
+  #scrBook { flex-direction: column; align-items: center; justify-content: center; padding-top: calc(70px + env(safe-area-inset-top)); }
   #bookGrid { display: grid; gap: 14px; max-height: 100%; overflow-y: auto; padding: 6px 6px 14px; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
   .bcard {
     appearance: none; margin: 0; padding: 3%; cursor: pointer; aspect-ratio: 25 / 24; box-sizing: border-box;
@@ -191,6 +193,41 @@
   .pitem { width: 170px; background: #fff; border: 2px solid #e2dacd; border-radius: 10px; padding: 6px; text-align: center; }
   .pitem .cr { height: auto; } .pitem button { margin-top: 4px; }
 
+  /* ---------- seek (hide and seek) ---------- */
+  #scrSeek { padding: 0; z-index: 3; align-items: center; justify-content: center; overflow: hidden; }
+  #scene { position: relative; flex: none; }
+  #sceneBg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .slot { position: absolute; cursor: pointer; clip-path: inset(-400% -80% 0 -80%); }   /* nothing shows below the ground line */
+  .slot .cover, .slot .hider { position: absolute; pointer-events: none; }
+  .slot .cover { inset: 0; transform-origin: 50% 100%; transition: transform .35s ease; }
+  .slot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .slot .hider { left: 0; width: 100%; height: 100%; transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
+  .slot .hider.thing { left: 30%; width: 40%; height: 50%; }
+  .slot .hider.inhole { clip-path: ellipse(30% 45% at 50% 46.5%); }
+  .slot.rustle .cover { animation: rustle .5s ease-in-out; }
+  @keyframes rustle { 20% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } 80% { transform: rotate(-2deg); } }
+  .slot.open .hider { transform: translateY(-58%) scale(1.08); }
+  .slot.open .hider.thing { transform: translateY(-115%) scale(1.3); }
+  .slot.open .hider.inhole { clip-path: none; transform: translate(-60%, -30%) scale(1.5); }
+  .slot.open.cv-rock .cover { transform: translate(40%, -4%) rotate(24deg); }
+  .slot.open.cv-leaf .cover { transform: translate(-36%, -26%) rotate(-28deg); }
+  .slot.hint .hider { animation: peek .9s ease-in-out 2; }
+  @keyframes peek { 50% { transform: translateY(-16%); } }
+  .slot.hint.cv-tree .hider { animation: none; }
+  .slot.hint .cover { animation: rustle .5s ease-in-out 2; }
+  .flyer { position: fixed; z-index: 6; pointer-events: none; transition: left .8s ease-in-out, top .8s ease-in-out, width .8s, height .8s; }
+  .flyer svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  #seekTop { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; z-index: 2; }
+  #basket { display: flex; gap: 10px; background: rgba(255,253,246,.85); border: 4px solid var(--dirt-dark); box-shadow: 0 5px 0 var(--dirt-dark); padding: 6px 10px; }
+  .bslot { width: clamp(54px, 10vh, 86px); height: clamp(54px, 10vh, 86px); border-radius: 50%; border: 3px dashed rgba(92,58,27,.35); background: rgba(92,58,27,.06); box-sizing: border-box; padding: 4px; }
+  .bslot.got { border: 3px solid var(--gold-dark); background: #fff3c8; animation: popin .4s ease-out; }
+  .bslot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .bslot.dance { animation: dance .5s ease-in-out infinite alternate; }
+  @keyframes dance { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-10px) rotate(6deg); } }
+  #seekBack { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); width: 64px; height: 56px; z-index: 3; }
+  #seekEnd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 4; background: rgba(255,255,255,.25); }
+  #seekAgain { width: clamp(110px, 20vh, 170px); height: clamp(110px, 20vh, 170px); }
+
   /* ---------- night ---------- */
   #scrNight { flex-direction: column; align-items: center; justify-content: flex-end; }
   #moon { position: absolute; top: 9%; right: 12%; width: 13vh; height: 13vh; border-radius: 50%; box-shadow: -3vh 2vh 0 0 #ffe9a3; transform: rotate(-20deg); }
@@ -222,7 +259,10 @@
 
 <section id="scrStart" class="scr">
   <div id="startArt"></div>
-  <button id="playBtn" class="blk green" aria-label="play"><svg viewBox="0 0 100 100"><path d="M30 18 L84 50 L30 82 Z"/></svg></button>
+  <div id="startBtns">
+    <button id="playBtn" class="blk green" aria-label="color"><svg viewBox="0 0 100 100"><path d="M64 8 L92 36 L52 76 L24 48 Z"/><path d="M22 52 L48 78 C42 90 24 96 6 94 C8 78 12 62 22 52 Z"/></svg></button>
+    <button id="seekBtn" class="blk" aria-label="find"><svg viewBox="0 0 100 100"><circle cx="40" cy="40" r="24" fill="none" stroke="#fff" stroke-width="12"/><path d="M58 58 L86 86" stroke="#fff" stroke-width="15" stroke-linecap="round"/></svg></button>
+  </div>
 </section>
 
 <section id="scrPaint" class="scr">
@@ -251,6 +291,7 @@
 
 <section id="scrBook" class="scr">
   <div id="bookGrid"></div>
+  <button id="galBack" class="blk gold" aria-label="back"><svg viewBox="0 0 100 100"><path d="M50 10 L92 48 H79 V88 H58 V64 H42 V88 H21 V48 H8 Z"/></svg></button>
   <button id="gearBtn" aria-label="parent"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="289" stroke-dashoffset="289" id="gearRing"/><path d="M44 10h12l2 12 8 4 10-7 8 8-7 10 4 8 12 2v12l-12 2-4 8 7 10-8 8-10-7-8 4-2 12H44l-2-12-8-4-10 7-8-8 7-10-4-8-12-2V44l12-2 4-8-7-10 8-8 10 7 8-4z M50 36a14 14 0 1 0 .1 0z" fill="currentColor" fill-rule="evenodd" transform="translate(50 50) scale(.6) translate(-50 -50)"/></svg></button>
 </section>
 
@@ -273,6 +314,13 @@
     <div id="pList"></div>
     <button id="pClose" class="pbtn gray">とじる</button>
   </div>
+</section>
+
+<section id="scrSeek" class="scr">
+  <div id="scene"><svg id="sceneBg" viewBox="0 0 1600 1000" preserveAspectRatio="none"></svg><div id="slots"></div></div>
+  <div id="seekTop"><div id="basket"></div></div>
+  <button id="seekBack" class="blk gold" aria-label="back"><svg viewBox="0 0 100 100"><path d="M50 10 L92 48 H79 V88 H58 V64 H42 V88 H21 V48 H8 Z"/></svg></button>
+  <div id="seekEnd" hidden><button id="seekAgain" class="blk green" aria-label="again"><svg viewBox="0 0 100 100"><path d="M30 18 L84 50 L30 82 Z"/></svg></button></div>
 </section>
 
 <section id="scrNight" class="scr">
@@ -1261,6 +1309,11 @@
     sayQ([{ t: "Let's color!" }]);
     setTimeout(() => showHome(null), 900);
   };
+  $("seekBtn").onclick = () => {
+    unlockAudio(); tone(523, .12, "square", .06); setTimeout(() => tone(659, .18, "square", .06), 110);
+    later(startSeek, 300);
+  };
+  $("galBack").onclick = () => { unlockAudio(); stopSay(); showStart(); };
 
   // ----- paint -----
   const POTS = [
@@ -1660,7 +1713,7 @@
   // as many columns as make the cards biggest while everything fits; scroll only on small phones
   function layoutBook() {
     const g = $("bookGrid"), n = allCreatures().length, gap = 14, pad = 12, wide = innerWidth > innerHeight;
-    const W = innerWidth - (wide ? 100 : 28) - pad, H = innerHeight - 76 - 30 - pad;
+    const W = innerWidth - (wide ? 100 : 28) - pad, H = innerHeight - 56 - 70 - pad;
     let best = 1, bw = 0;
     for (let c = 1; c <= n; c++) {
       const r = Math.ceil(n / c), w = Math.min((W - (c - 1) * gap) / c, (H - (r - 1) * gap) / r * VW / VH);
@@ -1880,20 +1933,293 @@
   };
 
 
+  // ---------------------------------------------------------------
+  // SEEK: hide-and-seek. Creatures hide in a bush, under a rock, in a tree...
+  // A bit of each one peeks out. "Where is the ladybug?" -> tap where it hides.
+  // Nothing is ever wrong: whoever is found says hello and hides again.
+  // ---------------------------------------------------------------
+  const SCW = 1600, SCH = 1000;
+  const SEEK_N = 5, SEEK_ROUNDS = 2;               // creatures per round; rounds before "good night"
+  const HEX = { red: "#e8322f", orange: "#f7892b", yellow: "#ffd42a", green: "#3cb44b", blue: "#2f7de1", purple: "#8e4ec6", pink: "#ff7eb6", brown: "#8b5a2b", black: "#333333", white: "#ffffff" };
+  // the usual colors of each creature: [color word, parts in that color, other parts]
+  const DEF = {
+    trex: ["green", "body tail neck head leg arm", { belly: "#ffd42a", spot: "#f7892b" }],
+    trike: ["orange", "body tail leg head", { frill: "#3cb44b", spot: "#ffd42a", horn: "#fff4d6" }],
+    stego: ["purple", "body tail leg neck head", { plate: "#f7892b", spike: "#fff4d6", spot: "#ffd42a" }],
+    brachio: ["blue", "body tail leg neck head", { spot: "#ffd42a" }],
+    lion: ["yellow", "body leg tail head ear", { mane: "#b8682a", nose: "#fff1c4", mouth: "#e8322f" }],
+    tiger: ["orange", "body leg tail head ear", { stripe: "#333333", cheek: "#ffffff", nose: "#ffffff", mouth: "#e8322f" }],
+    kabuto: ["brown", "wing head body horn leg", {}],
+    kuwa: ["black", "wing head body leg", { pincer: "#6b4a2b" }],
+    semi: ["brown", "head body leg", { wing: "#dff2ff", eye: "#3cb44b" }],
+    mantis: ["green", "body wing leg arm head", { eye: "#ffd42a" }],
+    tentou: ["red", "wing", { spot: "#333333", head: "#333333", leg: "#333333", body: "#333333" }],
+    chou: ["blue", "wing", { spot: "#ffd42a", body: "#333333", head: "#333333" }],
+    tonbo: ["blue", "tail body head", { wing: "#dff2ff", eye: "#3cb44b" }]
+  };
+  function defFills(id, color) {
+    const d = DEF[id], f = Object.assign({}, d[2]);
+    d[1].split(" ").forEach(n => { f[n] = HEX[color || d[0]]; });
+    return f;
+  }
+  // where things hide: the words said for it, and how high the cover reaches (share of the box from the top)
+  const COVERS = {
+    bush: { say: "in the bush", top: .2 }, rock: { say: "under the rock", top: .42 }, leaf: { say: "under the leaf", top: .36 },
+    log: { say: "behind the log", top: .56 }, grass: { say: "in the grass", top: .16 }, flower: { say: "in the flowers", top: .26 },
+    tree: { say: "in the tree", top: 0 }
+  };
+  // places in the scene (x center, bottom y, width), back to front. The tree always takes one of the back three.
+  const SPOTS = [[300, 520, 230], [810, 505, 215], [1310, 520, 230], [190, 735, 270], [700, 715, 270], [1190, 735, 270], [470, 935, 310], [1030, 945, 310]];
+  const THINGS = {
+    apple: '<circle cx="50" cy="58" r="34" fill="#e8322f"/><path d="M50 26 C50 18 54 12 60 8" stroke="#5c3a1b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M54 22 C64 10 82 12 84 20 C74 28 62 28 54 22 Z" fill="#3cb44b"/><path d="M34 44 Q40 36 48 36" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>',
+    mushroom: '<path d="M38 56 L36 90 Q50 96 64 90 L62 56 Z" fill="#fff4d6"/><path d="M8 58 C8 20 92 20 92 58 Z" fill="#e8322f"/><circle cx="32" cy="42" r="7" fill="#fff"/><circle cx="58" cy="34" r="6" fill="#fff"/><circle cx="72" cy="48" r="5" fill="#fff"/>',
+    acorn: '<path d="M30 46 C30 80 44 94 50 94 C56 94 70 80 70 46 Z" fill="#c98a3a"/><path d="M24 48 C24 28 76 28 76 48 Z" fill="#6b4a2b"/><path d="M50 30 L50 20" stroke="#6b4a2b" stroke-width="6" stroke-linecap="round"/>',
+    egg: '<ellipse cx="50" cy="56" rx="30" ry="38" fill="#fff8e6"/><circle cx="40" cy="44" r="6" fill="#9ccf6a"/><circle cx="60" cy="62" r="7" fill="#9ccf6a"/><circle cx="44" cy="76" r="5" fill="#9ccf6a"/>'
+  };
+  const thingSVG = k => '<svg viewBox="0 0 100 100"><g stroke="' + INK + '" stroke-width="5" stroke-linejoin="round">' + THINGS[k] + '</g></svg>';
+
+  // ----- the two places to play -----
+  const SCENES = {
+    forest: {
+      sky: "#9fdcf5", ground: "#7cc35d", things: ["apple", "mushroom", "acorn"],
+      pal: { bush: "#5cb85c", rock: "#a8acb0", leaf: "#7ccf5a", log: "#a0703c", logEnd: "#e2b87a", grass: "#58b947", trunk: "#9a6a3a", canopy: "#4fa84a", petals: ["#ff7eb6", "#ffd42a", "#ffffff", "#f7892b"] },
+      bg: '<defs><linearGradient id="skyF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3f4"/><stop offset="1" stop-color="#e3f6fc"/></linearGradient></defs>' +
+        '<rect width="1600" height="1000" fill="url(#skyF)"/><circle cx="1420" cy="130" r="62" fill="#ffe27a"/>' +
+        '<g fill="#fff" opacity=".9"><ellipse cx="260" cy="120" rx="90" ry="30"/><ellipse cx="320" cy="100" rx="60" ry="34"/><ellipse cx="980" cy="160" rx="80" ry="26"/><ellipse cx="1030" cy="142" rx="54" ry="30"/></g>' +
+        '<path d="M0 430 C200 360 380 380 560 420 C760 350 980 360 1160 420 C1320 370 1480 380 1600 410 L1600 1000 L0 1000 Z" fill="#a8db8e"/>' +
+        '<g><rect x="96" y="250" width="40" height="230" fill="#8a5a2e"/><circle cx="116" cy="230" r="90" fill="#5fae4e"/><circle cx="60" cy="280" r="60" fill="#5fae4e"/><circle cx="176" cy="276" r="64" fill="#5fae4e"/>' +
+        '<rect x="1490" y="270" width="36" height="210" fill="#8a5a2e"/><circle cx="1508" cy="250" r="84" fill="#5fae4e"/><circle cx="1452" cy="300" r="56" fill="#5fae4e"/></g>' +
+        '<path d="M0 470 C400 440 1200 440 1600 470 L1600 1000 L0 1000 Z" fill="#8fd16f"/>' +
+        '<path d="M0 800 C400 770 1200 770 1600 800 L1600 1000 L0 1000 Z" fill="#7cc35d"/>' +
+        '<path d="M640 1000 C700 820 780 620 820 470 L860 470 C860 620 900 820 980 1000 Z" fill="#d8c08a" opacity=".55"/>' +
+        '<g fill="#fff">' + [[120, 600], [420, 560], [1000, 600], [1420, 620], [260, 880], [1300, 880], [880, 760]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7"/><circle cx="' + (p[0] + 16) + '" cy="' + (p[1] + 6) + '" r="6" fill="#ffd42a"/>').join("") + '</g>'
+    },
+    jungle: {
+      sky: "#ffe2b0", ground: "#6fae4a", things: ["egg", "apple", "mushroom"],
+      pal: { bush: "#2f9a5a", rock: "#9a8f82", leaf: "#43a86b", log: "#7a5230", logEnd: "#d9a866", grass: "#4aa04a", trunk: "#a5793f", canopy: "#2f9a5a", petals: ["#e8322f", "#f7892b", "#ffd42a", "#ff7eb6"] },
+      bg: '<defs><linearGradient id="skyJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd29a"/><stop offset="1" stop-color="#fff3dc"/></linearGradient></defs>' +
+        '<rect width="1600" height="1000" fill="url(#skyJ)"/>' +
+        '<g fill="#e9e2d8" opacity=".9"><circle cx="1150" cy="120" r="40"/><circle cx="1190" cy="80" r="50"/><circle cx="1240" cy="40" r="56"/></g>' +
+        '<path d="M900 440 L1080 170 L1220 170 L1400 440 Z" fill="#a0765a"/><path d="M1080 170 L1220 170 L1196 210 L1160 196 L1130 220 L1104 200 Z" fill="#e8322f"/>' +
+        '<path d="M0 440 C220 380 420 400 600 430 C800 380 1000 400 1200 430 C1380 390 1500 400 1600 420 L1600 1000 L0 1000 Z" fill="#7cc37a"/>' +
+        '<g fill="#a5793f"><path d="M120 480 C130 380 150 300 190 230 L206 236 C172 306 152 384 146 480 Z"/><path d="M1480 480 C1470 390 1450 320 1420 260 L1436 254 C1470 316 1492 388 1502 480 Z"/></g>' +
+        '<g fill="#2f9a5a">' + [[198, 232], [1428, 258]].map(p => [[-110, 10], [-60, -60], [40, -70], [110, 0], [70, 60], [-80, 60]].map(o => '<path d="M' + p[0] + ' ' + p[1] + ' Q' + (p[0] + o[0] * .5) + ' ' + (p[1] + o[1] * .5 - 30) + ' ' + (p[0] + o[0]) + ' ' + (p[1] + o[1]) + ' Q' + (p[0] + o[0] * .5) + ' ' + (p[1] + o[1] * .5 + 10) + ' ' + p[0] + ' ' + p[1] + ' Z"/>').join("")).join("") + '</g>' +
+        '<path d="M0 480 C400 450 1200 450 1600 480 L1600 1000 L0 1000 Z" fill="#8cc760"/>' +
+        '<path d="M0 810 C400 780 1200 780 1600 810 L1600 1000 L0 1000 Z" fill="#6fae4a"/>' +
+        '<g fill="#5a9a3e">' + [[90, 640], [520, 600], [1100, 610], [1500, 660], [300, 900], [1380, 900]].map(p => '<path d="M' + p[0] + ' ' + p[1] + ' q -30 -40 -60 -30 q 30 0 60 30 q 0 -50 20 -70 q 0 40 -20 70 q 30 -40 60 -40 q -30 20 -60 40 Z"/>').join("") + '</g>'
+    }
+  };
+
+  // ----- the hiding places, drawn in a 200 x 160 box (bottom = ground). A bush is drawn twice: a thick dark
+  //       outline under the shapes, then the shapes, so only the outside edge shows -----
+  function blob(shapes, fill) {
+    return '<g>' + shapes.map(s => s.replace("/>", ' fill="' + INK + '" stroke="' + INK + '" stroke-width="10"/>')).join("") + '</g><g>' + shapes.map(s => s.replace("/>", ' fill="' + fill + '"/>')).join("") + '</g>';
+  }
+  function coverSVG(type, pal) {
+    const O = ' stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"';
+    let s = "";
+    if (type === "bush" || type === "flower") {
+      const c = type === "bush" ? [[38, 114, 44], [162, 114, 44], [100, 80, 56], [70, 128, 40], [130, 128, 40], [100, 132, 40]] : [[46, 124, 38], [154, 124, 38], [100, 104, 46], [100, 138, 34]];
+      s += blob(c.map(q => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '"/>'), pal.bush);
+      if (type === "bush") s += '<g fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M70 70 q8 8 0 16"/><path d="M128 92 q8 8 0 16"/><path d="M40 108 q8 8 0 16"/></g>';
+      else [[52, 80], [100, 52], [148, 80], [76, 104], [124, 104]].forEach((q, k) => {
+        const col = pal.petals[k % pal.petals.length];
+        for (let a = 0; a < 5; a++) s += '<circle cx="' + r1(q[0] + 15 * Math.cos(a * 1.2566)) + '" cy="' + r1(q[1] + 15 * Math.sin(a * 1.2566)) + '" r="12" fill="' + col + '"' + O + '/>';
+        s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="9" fill="#ffd42a"' + O + '/>';
+      });
+    } else if (type === "rock") {
+      s += '<path d="M18 160 C8 118 40 70 100 66 C162 62 196 110 186 160 Z" fill="' + pal.rock + '"' + O + '/>' +
+        '<path d="M58 98 C74 84 96 80 114 82" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/><path d="M130 120 L146 132" stroke="' + INK + '" stroke-width="4" stroke-linecap="round" opacity=".5"/>';
+    } else if (type === "leaf") {
+      s += '<path d="M2 160 C10 96 70 52 140 52 C178 52 199 74 198 102 C197 132 186 152 172 162 Z" fill="' + pal.leaf + '"' + O + '/>' +
+        '<g fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"><path d="M10 156 C60 120 120 90 190 84"/><path d="M60 128 L54 96"/><path d="M104 108 L102 72"/><path d="M146 94 L150 64"/><path d="M76 120 L96 152"/><path d="M122 102 L146 140"/></g>';
+    } else if (type === "log") {
+      s += '<path d="M34 96 L166 96 C194 96 194 156 166 156 L34 156 C8 156 8 96 34 96 Z" fill="' + pal.log + '"' + O + '/>' +
+        '<ellipse cx="166" cy="126" rx="19" ry="28" fill="' + pal.logEnd + '"' + O + '/><ellipse cx="166" cy="126" rx="8" ry="13" fill="none" stroke="' + INK + '" stroke-width="4"/>' +
+        '<g stroke="' + INK + '" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M50 112 L90 112"/><path d="M70 138 L120 138"/><path d="M110 112 L134 112"/></g>';
+    } else if (type === "grass") {
+      const bl = [];
+      for (let k = 0; k < 20; k++) {              // dense, so only the tips of whoever hides show between them
+        const x = -2 + k * 10, h = 108 + ((k * 37) % 5) * 9, lean = ((k % 3) - 1) * 12;
+        bl.push('<path d="M' + x + ' 162 Q' + (x + 5) + ' ' + (162 - h * .6) + ' ' + (x + 10 + lean) + ' ' + (162 - h) + ' Q' + (x + 15) + ' ' + (162 - h * .5) + ' ' + (x + 22) + ' 162 Z"/>');
+      }
+      bl.push('<rect x="0" y="120" width="200" height="42"/>');
+      s += blob(bl, pal.grass);
+    } else if (type === "tree") {
+      s += '<path d="M62 160 C70 100 70 10 76 -250 L124 -250 C130 10 130 100 138 160 Z" fill="' + pal.trunk + '"' + O + '/>' +
+        '<path d="M62 160 C50 160 40 156 34 150 M138 160 C150 160 160 156 166 150" fill="none"' + O + '/>' +
+        '<ellipse cx="100" cy="66" rx="30" ry="36" fill="#3b2412"' + O + '/>' +
+        '<g stroke="' + INK + '" stroke-width="4" stroke-linecap="round" opacity=".45"><path d="M84 -120 L84 -60"/><path d="M114 -40 L114 10"/><path d="M86 120 L86 150"/></g>' +
+        blob([[100, -300, 86], [40, -250, 60], [160, -250, 60], [100, -230, 64]].map(q => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '"/>'), pal.canopy);
+    }
+    return '<svg viewBox="0 0 200 160" preserveAspectRatio="none">' + s + '</svg>';
+  }
+
+  // ----- a round -----
+  let seek = null, seekSession = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const theName = it => "the " + (it.ask === "color" || it.pair ? it.color + " " : "") + it.cr.name;
+  function seekLevel() { const r = (save.seek && save.seek.rounds) || 0; return r < 3 ? 1 : r < 8 ? 2 : 3; }
+  function lookOf(cr, color) {                      // how a creature looks: his own coloring if he made one
+    const b = save.book[cr.id];
+    if (!color && b && b.color && b.color !== "white") return { o: { entry: b }, color: b.color.split(" ")[0] };
+    if (DEF[cr.id]) return { o: { fills: defFills(cr.id, color) }, color: color || DEF[cr.id][0] };
+    return { o: b ? { entry: b } : {}, color: null };
+  }
+  function startSeek() {
+    show("scrSeek");
+    const lv = seekLevel(), scId = ((save.seek && save.seek.rounds) || 0) % 2 ? "jungle" : "forest", sc = SCENES[scId];
+    const crs = shuffle(allCreatures()).slice(0, SEEK_N);
+    const items = crs.map(cr => Object.assign({ cr: cr }, lookOf(cr)));
+    if (lv >= 2) {                                  // two of the same creature in different colors: listen for the color
+      const k = items.findIndex(it => DEF[it.cr.id]);
+      if (k >= 0) {
+        const other = shuffle(Object.keys(HEX).filter(c => c !== items[k].color && c !== "white" && c !== "black"))[0];
+        items[items.length - 1 === k ? 0 : items.length - 1] = Object.assign({ cr: items[k].cr, pair: true }, lookOf(items[k].cr, other));
+        items[k].pair = true;
+      }
+    }
+    // hiding places: 5 creatures + 2 things in 7 of the 8 spots, every kind of cover once, the tree at the back
+    //   (the tree stands at the left or right back, not under the basket, and always has somebody in its hole)
+    const treeAt = Math.random() < .5 ? 0 : 2;
+    const spots = [treeAt].concat(shuffle([0, 1, 2, 3, 4, 5, 6, 7].filter(i => i !== treeAt)).slice(0, 6)).sort((a, b) => a - b);
+    const others = shuffle(["bush", "rock", "leaf", "log", "grass", "flower"]);
+    const kinds = shuffle(items.slice(1).map(it => ({ it: it })).concat(shuffle(sc.things).slice(0, 2).map(t => ({ thing: t }))));
+    seek = { sc: sc, lv: lv, items: items, found: [], busy: false, q: null, hintT: 0,
+      slots: spots.map(sp => Object.assign({ spot: sp, cover: sp === treeAt ? "tree" : others.pop() }, sp === treeAt ? { it: items[0] } : kinds.pop())) };
+    seek.slots.forEach(s => { if (s.it) s.it.slot = s; });
+    // the order he is asked for them; each asks by name, by color, or by place
+    seek.order = shuffle(items).map(it => {
+      it.ask = it.pair ? "color" : lv >= 3 && Math.random() < .34 ? "place" : lv >= 2 && it.color && Math.random() < .5 ? "color" : "name";
+      return it;
+    });
+    $("scrSeek").style.background = "linear-gradient(180deg," + sc.sky + " 0 45%," + sc.ground + " 55%)";
+    $("sceneBg").innerHTML = sc.bg;
+    $("slots").innerHTML = seek.slots.map((s, k) => {
+      const p = SPOTS[s.spot], h = p[2] * .8, cv = COVERS[s.cover];
+      let hider;
+      if (s.it) {
+        const tree = s.cover === "tree";
+        hider = '<div class="hider' + (tree ? " inhole" : "") + '" style="top:' + (tree ? 18 : r1((cv.top - .3) * 100)) + '%' + (tree ? ";left:25%;width:50%;height:50%" : "") + '">' +
+          creatureSVG(s.it.cr, Object.assign({ noWord: true, noShadow: true }, s.it.o)) + '</div>';
+      } else hider = '<div class="hider thing" style="top:' + r1((cv.top + .1) * 100) + '%">' + thingSVG(s.thing) + '</div>';
+      return '<div class="slot cv-' + s.cover + '" data-k="' + k + '" style="left:' + r1((p[0] - p[2] / 2) / SCW * 100) + '%;top:' + r1((p[1] - h) / SCH * 100) +
+        '%;width:' + r1(p[2] / SCW * 100) + '%;height:' + r1(h / SCH * 100) + '%">' +
+        (s.cover === "tree" ? '<div class="cover">' + coverSVG(s.cover, sc.pal) + '</div>' + hider : hider + '<div class="cover">' + coverSVG(s.cover, sc.pal) + '</div>') + '</div>';
+    }).join("");
+    $("basket").innerHTML = items.map(() => '<div class="bslot"></div>').join("");
+    $("seekEnd").hidden = true;
+    fitScene();
+    later(() => sayQ([{ t: "Let's find!" }], askNext), 400);
+  }
+  function fitScene() {
+    const k = Math.min(innerWidth / SCW, innerHeight / SCH), el = $("scene");
+    el.style.width = Math.floor(SCW * k) + "px"; el.style.height = Math.floor(SCH * k) + "px";
+  }
+  window.addEventListener("resize", () => { if ($("scrSeek").classList.contains("on")) fitScene(); });
+  function question(it) {
+    if (it.ask === "place") return "Look " + COVERS[it.slot.cover].say + "!";
+    return "Where is " + theName(it) + "?";
+  }
+  function askNext() {
+    seek.q = seek.order.find(it => seek.found.indexOf(it) < 0);
+    if (!seek.q) return roundDone();
+    sayQ([{ t: question(seek.q) }]);
+    armHints();
+  }
+  function armHints() {
+    clearTimeout(seek.hintT);
+    const it = seek.q, el = slotEl(it.slot);
+    seek.hintT = setTimeout(() => {                 // first: the right place wiggles a little and the question again
+      if (!seek || seek.q !== it || seek.busy) return armHints();
+      el.classList.remove("hint"); void el.offsetWidth; el.classList.add("hint");
+      sayQ([{ t: question(it) }]);
+      seek.hintT = setTimeout(() => {               // then: "Here!" with sparkles
+        if (!seek || seek.q !== it || seek.busy) return;
+        el.classList.remove("hint"); void el.offsetWidth; el.classList.add("hint");
+        const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height * .3, 10);
+        sayQ([{ t: "Here!" }]);
+      }, 10000);
+    }, 10000);
+  }
+  const slotEl = s => $("slots").children[seek.slots.indexOf(s)];
+  $("slots").addEventListener("pointerdown", e => {
+    const el = e.target.closest(".slot");
+    if (!el || !seek || seek.busy || !seek.q) return;
+    e.preventDefault(); unlockAudio();
+    reveal(seek.slots[+el.dataset.k], el);
+  });
+  function reveal(s, el) {
+    seek.busy = true; clearTimeout(seek.hintT);
+    el.classList.remove("hint", "rustle"); void el.offsetWidth; el.classList.add("rustle", "open");
+    tone(500 + Math.random() * 200, .12, "triangle", .08, 300);
+    const it = s.it, q = seek.q, done = ms => later(() => { el.classList.remove("open"); later(() => { seek.busy = false; armHints(); }, 450); }, ms);
+    if (!it || seek.found.indexOf(it) >= 0) {       // a thing, or an empty place
+      if (s.thing && !s.gone) sayQ([{ t: (article(s.thing) + s.thing).replace(/^./, c => c.toUpperCase()) + "!" }, { t: q.ask === "place" ? question(q) : "Where is " + theName(q) + "?" }]);
+      else sayQ([{ t: "Nobody here!" }]);
+      return done(1600);
+    }
+    if (it === q) return found(s, el);
+    // somebody else: they say hello and hide again
+    const same = it.cr === q.cr;
+    sfxPop();
+    sayQ([{ t: same ? "I'm the " + it.color + " " + it.cr.name + "! Find the " + q.color + " one!" : "Hi! I'm " + (seek.lv >= 2 && it.color ? article(it.color) + it.color + " " : article(it.cr.name)) + it.cr.name + "!", who: it.cr.kind },
+      { t: q.ask === "place" ? question(q) : "Where is " + theName(q) + "?" }]);
+    done(same ? 2600 : 2000);
+  }
+  function found(s, el) {
+    const it = s.it;
+    seek.found.push(it);
+    sfxTwinkle();
+    const r = el.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top, 10);
+    if (it.cr.kind === "roar") growl(.6, .15); else if (it.cr.kind === "bug") buzz(.6, .04); else sfxBoing();
+    const yay = it.ask === "place" ? COVERS[s.cover].say.replace(/^./, c => c.toUpperCase()) + "... " + article(it.cr.name) + it.cr.name + "!" : "Yay! " + theName(it).replace(/^t/, "T") + "!";
+    sayQ([{ t: "You found me!", who: it.cr.kind }, { t: yay }]);
+    // after a moment it flies up into the basket at the top
+    later(() => {
+      const h = el.querySelector(".hider"), from = h.getBoundingClientRect(), slot = $("basket").children[seek.found.length - 1], to = slot.getBoundingClientRect();
+      const f = h.cloneNode(true); f.className = "flyer"; f.removeAttribute("style");
+      Object.assign(f.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" });
+      document.body.appendChild(f); h.remove(); s.gone = true; el.classList.remove("open");
+      requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(f.style, { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.width * .8 + "px" })));
+      later(() => {
+        f.remove();
+        slot.innerHTML = creatureSVG(it.cr, Object.assign({ noWord: true, noShadow: true }, it.o)); slot.classList.add("got");
+        seek.busy = false; askNext();
+      }, 850);
+    }, 2300);
+  }
+  function roundDone() {
+    clearTimeout(seek.hintT);
+    save.seek = save.seek || { rounds: 0 };
+    save.seek.rounds = (save.seek.rounds || 0) + 1; store();
+    seekSession++;
+    sfxTwinkle();
+    document.querySelectorAll("#basket .bslot").forEach((b, k) => { b.style.animationDelay = (k * .12) + "s"; b.classList.add("dance"); });
+    sayQ([{ t: "You found them all!" }, { t: "Great job!" }], () => { $("seekEnd").hidden = false; $("seekAgain").classList.add("pulse"); });
+  }
+  $("seekAgain").onclick = () => {
+    unlockAudio(); stopSay();
+    if (seekSession >= SEEK_ROUNDS) { const ids = seek.items.map(it => it.cr.id); seekSession = 0; showNight(ids.filter((id, k) => ids.indexOf(id) === k).slice(0, 4), seek.items); }
+    else startSeek();
+  };
+  $("seekBack").onclick = () => { unlockAudio(); stopSay(); if (seek) clearTimeout(seek.hintT); seek = null; showStart(); };
+
   // ----- night: a clear place to stop -----
-  function showNight() {
+  function showNight(ids, looks) {                // ids: who sleeps (default: what he colored this time)
     show("scrNight");
     let st = "";
     for (let k = 0; k < 18; k++) st += '<div class="star" style="left:' + (4 + Math.random() * 92) + '%;top:' + (4 + Math.random() * 45) + '%;animation-delay:' + (-Math.random() * 2) + 's"></div>';
     $("stars").innerHTML = st;
-    const ids = sessionIds.slice(-4);
+    ids = ids || sessionIds.slice(-4);
+    const look = id => { const it = looks && looks.find(l => l.cr.id === id); return it ? it.o : { entry: save.book[id] }; };
     $("sleepRow").innerHTML = ids.map((id, k) => '<div class="sleeper" style="animation-delay:' + (-k * .7) + 's">' +
-      creatureSVG(byId(id), { entry: save.book[id], noShadow: true, noWord: true }) + '<div class="zzz" style="animation-delay:' + (-k * .9) + 's">z</div></div>').join("");
+      creatureSVG(byId(id), Object.assign({ noShadow: true, noWord: true }, look(id))) + '<div class="zzz" style="animation-delay:' + (-k * .9) + 's">z</div></div>').join("");
     $("sunBtn").hidden = true;
     later(() => sayQ([{ t: "It's night time." }].concat(ids.map(id => ({ t: "Good night, " + byId(id).name + "." }))).concat([{ t: "See you tomorrow!" }])), 600);
     later(() => { $("sunBtn").hidden = false; }, 15000);
   }
-  $("sunBtn").onclick = () => { unlockAudio(); sessionDone = 0; sessionIds = []; sayQ([{ t: "Good morning!" }]); showHome(null); };
+  $("sunBtn").onclick = () => { unlockAudio(); sessionDone = 0; sessionIds = []; seekSession = 0; sayQ([{ t: "Good morning!" }]); showStart(); };
 
   // ---------------------------------------------------------------
   // iOS: no zoom / callouts while little hands are everywhere
@@ -1905,7 +2231,7 @@
 
   // debug handle for automated checks
   loadCustoms();
-  window.__nz = { paintState: () => ({ done: pDone.slice(), spelled: spelled, letters: cur.parts.map((q, i) => q.L ? i : -1).filter(i => i >= 0) }), parentTest: parentTest, showParent: showParent, customs: () => customs, makeCustom: makeCustom, linesFromImage: linesFromImage, regionsOf: regionsOf, save: () => save, colorWord: colorWord, CREATURES: CREATURES, showAlive: showAlive, showNight: showNight, showHome: showHome, sessionIds: () => sessionIds, creatureSVG: creatureSVG, byId: byId, startPaint: startPaint, unlock: unlockAudio, actx: () => actx };
+  window.__nz = { seek: () => seek, startSeek: () => startSeek(), paintState: () => ({ done: pDone.slice(), spelled: spelled, letters: cur.parts.map((q, i) => q.L ? i : -1).filter(i => i >= 0) }), parentTest: parentTest, showParent: showParent, customs: () => customs, makeCustom: makeCustom, linesFromImage: linesFromImage, regionsOf: regionsOf, save: () => save, colorWord: colorWord, CREATURES: CREATURES, showAlive: showAlive, showNight: showNight, showHome: showHome, sessionIds: () => sessionIds, creatureSVG: creatureSVG, byId: byId, startPaint: startPaint, unlock: unlockAudio, actx: () => actx };
 
   // developer views: #lab (all art), #paint=trex (jump straight in)
   const hash = location.hash.slice(1);
@@ -1941,6 +2267,7 @@
   }
   if (hash.indexOf("paint=") === 0 && byId(hash.slice(6))) { startPaint(byId(hash.slice(6))); return; }
   if (hash === "book") { showHome(null); return; }
+  if (hash === "seek") { startSeek(); return; }
   showStart();
 })();
 </script>
